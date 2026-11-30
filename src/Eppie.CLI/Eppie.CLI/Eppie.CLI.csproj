@@ -6,26 +6,34 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NeutralLanguage>en</NeutralLanguage>
+    <UserSecretsId>c86a1928-bcaf-4406-8765-da45d40fb25d</UserSecretsId>
 
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
 
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningLevel>9999</WarningLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <AnalysisLevel>6.0-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
 
-    <UserSecretsId>c86a1928-bcaf-4406-8765-da45d40fb25d</UserSecretsId>
+  <PropertyGroup Condition="'$(PublishAot)' == 'true' and '$(_IsPublishing)' == 'true'">
+    <!-- Trim analysis warning  -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2125;IL2026;IL2057;IL2060;IL2065;IL2067;IL2070;IL2072;IL2075;IL2090;IL2091;</WarningsNotAsErrors>
+    <!-- AOT analysis warning -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL3058;IL3000;IL3002;IL3050;</WarningsNotAsErrors>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <WarningsNotAsErrors>IL2104</WarningsNotAsErrors>
     <DefineConstants>TRACE</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <WarningsNotAsErrors>IL2104</WarningsNotAsErrors>
     <DefineConstants>TRACE=FALSE</DefineConstants>
   </PropertyGroup>
 
