@@ -30,17 +30,30 @@ namespace Eppie.CLI.Tests.Services
         private const string DefaultPassword = TestConstants.Password;
         private static readonly TimeSpan ProcessTimeout = TimeSpan.FromSeconds(15);
         private readonly TemporaryWorkingDirectory _workingDirectory;
+        private readonly string _appFileName;
+        private readonly string? _launchArgument;
 
-        private ApplicationCommandTestHarness(TemporaryWorkingDirectory workingDirectory)
+        private ApplicationCommandTestHarness(string appFileName, TemporaryWorkingDirectory workingDirectory, string? launchArgument)
         {
+            _appFileName = appFileName;
             _workingDirectory = workingDirectory;
+            _launchArgument = launchArgument;
         }
 
         internal string WorkingDirectory => _workingDirectory.FullName;
 
         internal static ApplicationCommandTestHarness Create(string workingDirectoryPrefix)
         {
-            return new ApplicationCommandTestHarness(TemporaryWorkingDirectory.Create(workingDirectoryPrefix));
+            string? appFileName = TestContext.Parameters.Get("eppie-cli-file");
+            string? launchArgument = null;
+
+            if (appFileName is null)
+            {
+                appFileName = "dotnet";
+                launchArgument = typeof(Eppie.CLI.Program).Assembly.Location;
+            }
+
+            return new ApplicationCommandTestHarness(appFileName, TemporaryWorkingDirectory.Create(workingDirectoryPrefix), launchArgument);
         }
 
         internal Task<ProcessResult> InitializeAsync(bool nonInteractive = false, bool outputJson = false, string password = DefaultPassword)
@@ -124,9 +137,7 @@ namespace Eppie.CLI.Tests.Services
         {
             ArgumentNullException.ThrowIfNull(startupCommandArguments);
 
-            string applicationPath = typeof(Eppie.CLI.Program).Assembly.Location;
-
-            ProcessStartInfo startInfo = new("dotnet")
+            ProcessStartInfo startInfo = new(_appFileName)
             {
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
@@ -135,7 +146,10 @@ namespace Eppie.CLI.Tests.Services
                 WorkingDirectory = WorkingDirectory
             };
 
-            startInfo.ArgumentList.Add(applicationPath);
+            if (_launchArgument is not null)
+            {
+                startInfo.ArgumentList.Add(_launchArgument);
+            }
 
             if (unlockPasswordFromStandardInput is not null)
             {
