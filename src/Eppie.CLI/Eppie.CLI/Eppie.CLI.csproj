@@ -67,6 +67,8 @@
 
     <!-- From the `MimeKit` package -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <!-- From the `Microsoft.IdentityModel.Tokens@8.25.0` package -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
